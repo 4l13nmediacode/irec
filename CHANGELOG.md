@@ -2,6 +2,11 @@
 
 The version that's live is shown at the bottom of the Me page.
 
+## 2.1.1 (December 30, 2026)
+- Joining is shorter: name, then the desert island list, then done. The "What have you seen?" screen is gone
+- New people get a "Seen any of these?" row on For you, to fill up Watched whenever they like
+- Database: no changes
+
 ## 2.1 (December 30, 2026)
 - New people choose their 5 desert island picks when they join, instead of rating titles one by one
 - Everything they tap as seen goes on Watched, and stars can be added later

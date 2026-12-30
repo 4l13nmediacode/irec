@@ -88,6 +88,7 @@ b { font-weight: 600; }
 /* desert island picks */
 .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 480px; }
 .slot { position: relative; display: block; } .slot.blank { aspect-ratio: 2 / 3; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 3px; color: var(--grey); font-size: 20px; } .slot .cover span { font-size: 11px; inset: 6px 4px auto 6px; }
+.strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 10px; } .strip .tile { flex: none; width: 96px; }
 .slot-x { position: absolute; top: 0; right: 0; padding: 5px; background: var(--ink); color: #fff; line-height: 0; border-radius: 0 3px 0 3px; }
 .stick { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 1; display: flex; gap: 8px; padding: 12px 0; background: #fff; border-top: 1px solid var(--line); } .stick .main { flex: 1; }
 

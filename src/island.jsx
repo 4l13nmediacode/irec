@@ -56,14 +56,48 @@ export function IslandPage() {
   </>);
 }
 
-// A nudge on For you, until they make one or say no.
-export function IslandCard() {
-  const { s, go } = useApp();
-  const KEY = `irec-island-${s.me.id}`;
-  const [no, setNo] = useState(() => { try { return !!localStorage.getItem(KEY); } catch { return false; } });
-  if (no || s.lists.some((l) => l.owner === s.me.id && isIsland(l))) return null;
+// Remembers a "no thanks" on this device.
+const useNo = (key) => {
+  const [no, setNo] = useState(() => { try { return !!localStorage.getItem(key); } catch { return false; } });
+  return [no, () => { try { localStorage.setItem(key, '1'); } catch { /* fine */ } setNo(true); }];
+};
+
+// One nudge at a time on For you: the island list first, then a quick way to fill up Watched.
+export function Nudge() {
+  const { s } = useApp();
+  const [noIsland, skipIsland] = useNo(`irec-island-${s.me.id}`);
+  const [noSeen, skipSeen] = useNo(`irec-seen-${s.me.id}`);
+  if (!noIsland && !s.lists.some((l) => l.owner === s.me.id && isIsland(l))) return <IslandCard skip={skipIsland} />;
+  // Not for people in groups: ticking off old favorites would fill the wall with things they didn't just watch.
+  if (!noSeen && !s.groups?.length && s.watched.filter((w) => w.user === s.me.id).length < 15) return <SeenCard skip={skipSeen} />;
+  return null;
+}
+
+function SeenCard({ skip }) {
+  const { api, s, run } = useApp();
+  const [all, setAll] = useState([]);
+  const [gone, setGone] = useState([]);
+  useEffect(() => { api.popular().then(setAll).catch(() => {}); }, []);
+  const mine = (rows) => rows.filter((r) => r.user === s.me.id).map((r) => r.title.id);
+  const skipIds = new Set([...gone, ...mine(s.watched), ...mine(s.want)]);
+  const left = all.filter((t) => !skipIds.has(t.id));
+  if (!left.length) return null;
+  const tap = async (t) => {
+    const back = () => setGone((x) => x.filter((y) => y !== t.id));
+    setGone((x) => [...x, t.id]);
+    if (!await run(() => api.setWatched(t, null), `${t.name} added to Watched`, async () => { await api.unwatch(t.id); back(); })) back();
+  };
+  return (
+    <section className="seen"><div className="between"><h2>Seen any of these?</h2><button className="text-btn" onClick={skip}>Done</button></div>
+      <span className="muted">Tap the ones you’ve watched. You can add stars later.</span>
+      <div className="strip">{left.map((t) => <button key={t.id} className="tile" aria-label={`I’ve seen ${t.name}`} onClick={() => tap(t)}><Cover t={t} /></button>)}</div></section>
+  );
+}
+
+function IslandCard({ skip }) {
+  const { go } = useApp();
   return (
     <div className="card wrap"><span className="stack"><b>Which 5 are you taking to a desert island?</b><span className="muted">Your friends will see your picks on your page.</span></span>
-      <div className="actions"><button className="btn main" onClick={() => go('island')}>Pick my 5</button><button className="btn" onClick={() => { try { localStorage.setItem(KEY, '1'); } catch { /* fine */ } setNo(true); }}>No thanks</button></div></div>
+      <div className="actions"><button className="btn main" onClick={() => go('island')}>Pick my 5</button><button className="btn" onClick={skip}>No thanks</button></div></div>
   );
 }

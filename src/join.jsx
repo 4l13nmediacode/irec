@@ -1,6 +1,6 @@
 // Everything before the app itself: the invite page, signing in, and the first-time setup.
-import { useEffect, useState } from 'react';
-import { Avatar, Cover, Score, Icon, useApp, Where, About } from './ui.jsx';
+import { useState } from 'react';
+import { Avatar, Cover, Score, useApp, Where, About } from './ui.jsx';
 import { IslandPicker, saveIsland } from './island.jsx';
 import logo from './logo.png';
 
@@ -73,38 +73,24 @@ export function MakeProfile({ api, onDone, signOut }) {
 
 export function Setup({ onDone }) {
   const { api, s, run, openSheet } = useApp();
-  const [wall, setWall] = useState(null);
-  const [seen, setSeen] = useState([]);
   const [picks, setPicks] = useState([]);
-  const [step, setStep] = useState('seen');
+  const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [made] = useState({});
-  useEffect(() => { api.popular().then(setWall).catch(() => setWall([])); }, []);
-  const next = (to) => { setStep(to); scrollTo(0, 0); };
+  const finish = () => { setDone(true); scrollTo(0, 0); };
+  // The picks also go on Watched, without stars. Those can come later.
+  const save = async () => {
+    setBusy(true);
+    const ok = await run(async () => { await Promise.all(picks.map((t) => api.setWatched(t, null))); await saveIsland(api, picks, made); });
+    setBusy(false); if (ok) finish();
+  };
 
-  if (step === 'seen') return (
-    <Frame foot={<button className="btn main" onClick={() => next('island')}>{seen.length ? `Next (${seen.length})` : 'Skip for now'}</button>}>
-      <h1>What have you seen?</h1><p>Tap everything you’ve watched. Ten is plenty.</p>
-      {!wall && <p className="muted">Getting some titles…</p>}
-      {wall && !wall.length && <p>Movie search isn’t answering right now. You can add titles later.</p>}
-      <div className="grid wall">{wall?.map((x) => { const on = seen.some((y) => y.id === x.id); return <button key={x.id} aria-label={x.name} aria-pressed={on} className={on ? 'tile on' : 'tile'} onClick={() => setSeen(on ? seen.filter((y) => y.id !== x.id) : [...seen, x])}><Cover t={x} />{on && <span className="tick"><Icon name="check" size={18} /></span>}</button>; })}</div>
+  if (!done) return (
+    <Frame foot={<><button className="btn main" disabled={!picks.length || busy} onClick={save}>{busy ? 'One second…' : picks.length ? `Save my ${picks.length === 1 ? 'pick' : picks.length}` : 'Pick your first one'}</button><button className="text-btn center" disabled={busy} onClick={() => { setPicks([]); finish(); }}>Skip for now</button></>}>
+      <h1>You’re stuck on a desert island.</h1><p>Which 5 are you taking? Movies, shows and anime all count.</p>
+      <IslandPicker from={[]} picks={picks} setPicks={setPicks} />
     </Frame>
   );
-  if (step === 'island') {
-    // Everything they tapped, plus their picks, goes on Watched. Stars can come later.
-    const finish = async (list) => {
-      setBusy(true);
-      const all = [...list.filter((t) => !seen.some((x) => x.id === t.id)), ...seen];
-      const ok = await run(async () => { await Promise.all(all.map((t) => api.setWatched(t, null))); if (list.length) await saveIsland(api, list, made); });
-      setBusy(false); if (ok) next('done');
-    };
-    return (
-      <Frame foot={<><button className="btn main" disabled={!picks.length || busy} onClick={() => finish(picks)}>{busy ? 'One second…' : picks.length ? `Save my ${picks.length === 1 ? 'pick' : picks.length}` : 'Pick your first one'}</button><button className="text-btn center" disabled={busy} onClick={() => finish([])}>Skip for now</button></>}>
-        <h1>You’re stuck on a desert island.</h1><p>Which 5 are you taking? Movies, shows and anime all count.</p>
-        <IslandPicker from={seen} picks={picks} setPicks={setPicks} />
-      </Frame>
-    );
-  }
   const friends = s.friends.map((f) => s.people[f]);
   return (
     <Frame foot={<><button className="btn main" onClick={() => openSheet({ type: 'invite' })}>Make an invite link</button><button className="btn" onClick={onDone}>Go to iREC</button></>}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp, Avatar, Cover, Score, Icon, Where, TitleRow, SureButton, meta, kindOf, count } from './ui.jsx';
-import { IslandCard, isIsland } from './island.jsx';
+import { Nudge, isIsland } from './island.jsx';
 import logo from './logo.png';
 import { version } from '../package.json';
 
@@ -16,7 +16,6 @@ export function Home() {
   return (<>
     <img className="phone-logo" src={logo} alt="iREC" />
     <h1>For you</h1>
-    <IslandCard />
     <section>
       <h2>Friends think you should watch</h2>
       {inbox.map((g) => (
@@ -29,6 +28,7 @@ export function Home() {
       ))}
       {!inbox.length && <p className="empty">All caught up. New suggestions from friends land here.</p>}
     </section>
+    <Nudge />
     <section>
       <h2>Friends just watched</h2>
       {recent.length ? <div className="grid">{recent.map((w) => <Tile key={w.title.id} w={w} line={s.people[w.user].name} onOpen={open(w.title)} />)}</div>
