@@ -2,6 +2,13 @@
 
 The version that's live is shown at the bottom of the Me page.
 
+## 2.1 (December 30, 2026)
+- New people choose their 5 desert island picks when they join, instead of rating titles one by one
+- Everything they tap as seen goes on Watched, and stars can be added later
+- People who already joined get asked on For you
+- The desert island list always comes first under Lists
+- Database: no changes
+
 ## 2.0 (December 30, 2026)
 - Watch groups: invite friends, and choose what shows up (everything, one genre, or only what you share)
 - A wall that fills itself when people watch things, with comments and replies

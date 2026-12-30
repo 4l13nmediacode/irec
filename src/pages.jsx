@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApp, Avatar, Cover, Score, Icon, Where, TitleRow, SureButton, meta, kindOf, count } from './ui.jsx';
+import { IslandCard, isIsland } from './island.jsx';
 import logo from './logo.png';
 import { version } from '../package.json';
 
@@ -15,6 +16,7 @@ export function Home() {
   return (<>
     <img className="phone-logo" src={logo} alt="iREC" />
     <h1>For you</h1>
+    <IslandCard />
     <section>
       <h2>Friends think you should watch</h2>
       {inbox.map((g) => (
@@ -77,7 +79,7 @@ export function Person({ id, tab = 'watched' }) {
   const [kind, setKind] = useState('All');
   const mine = id === s.me.id, p = s.people[id];
   if (!mine && !s.friends.includes(id)) return <div className="locked"><Icon name="lock" size={36} /><h1>{p?.name || 'This page is private'}</h1><p>Watched titles, lists and suggestions are for friends only.</p><button className="btn main" onClick={() => go('friends')}>Go to Friends</button></div>;
-  const watched = s.watched.filter((w) => w.user === id), want = s.want.filter((w) => w.user === id), lists = s.lists.filter((l) => l.owner === id), sent = s.suggestions.filter((g) => g.from === id);
+  const watched = s.watched.filter((w) => w.user === id), want = s.want.filter((w) => w.user === id), lists = s.lists.filter((l) => l.owner === id).sort((a, b) => isIsland(b) - isIsland(a)), sent = s.suggestions.filter((g) => g.from === id);
   const base = mine ? 'me' : `person/${id}`, open = (t) => () => openSheet({ type: 'title', title: t });
   const shown = watched.filter((w) => fits[kind](w.title));
   const status = (g) => {

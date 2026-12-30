@@ -1,6 +1,7 @@
 // Everything before the app itself: the invite page, signing in, and the first-time setup.
 import { useEffect, useState } from 'react';
-import { Avatar, Cover, Score, Stars, Icon, useApp, Where, About, count } from './ui.jsx';
+import { Avatar, Cover, Score, Icon, useApp, Where, About } from './ui.jsx';
+import { IslandPicker, saveIsland } from './island.jsx';
 import logo from './logo.png';
 
 const Frame = ({ children, foot }) => <div className="join"><div className="join-top"><img src={logo} alt="iREC" /></div><main className="join-body">{children}</main>{foot && <div className="join-foot"><div>{foot}</div></div>}</div>;
@@ -73,25 +74,34 @@ export function MakeProfile({ api, onDone, signOut }) {
 export function Setup({ onDone }) {
   const { api, s, run, openSheet } = useApp();
   const [wall, setWall] = useState(null);
-  const [picked, setPicked] = useState([]);
-  const [at, setAt] = useState(-1);
+  const [seen, setSeen] = useState([]);
+  const [picks, setPicks] = useState([]);
+  const [step, setStep] = useState('seen');
+  const [busy, setBusy] = useState(false);
+  const [made] = useState({});
   useEffect(() => { api.popular().then(setWall).catch(() => setWall([])); }, []);
-  const t = picked[at];
+  const next = (to) => { setStep(to); scrollTo(0, 0); };
 
-  if (at === -1) return (
-    <Frame foot={<button className="btn main" onClick={() => setAt(0)}>{picked.length ? `Rate ${count(picked.length, 'title')}` : 'Skip for now'}</button>}>
+  if (step === 'seen') return (
+    <Frame foot={<button className="btn main" onClick={() => next('island')}>{seen.length ? `Next (${seen.length})` : 'Skip for now'}</button>}>
       <h1>What have you seen?</h1><p>Tap everything you’ve watched. Ten is plenty.</p>
       {!wall && <p className="muted">Getting some titles…</p>}
       {wall && !wall.length && <p>Movie search isn’t answering right now. You can add titles later.</p>}
-      <div className="grid wall">{wall?.map((x) => { const on = picked.some((y) => y.id === x.id); return <button key={x.id} aria-label={x.name} aria-pressed={on} className={on ? 'tile on' : 'tile'} onClick={() => setPicked(on ? picked.filter((y) => y.id !== x.id) : [...picked, x])}><Cover t={x} />{on && <span className="tick"><Icon name="check" size={18} /></span>}</button>; })}</div>
+      <div className="grid wall">{wall?.map((x) => { const on = seen.some((y) => y.id === x.id); return <button key={x.id} aria-label={x.name} aria-pressed={on} className={on ? 'tile on' : 'tile'} onClick={() => setSeen(on ? seen.filter((y) => y.id !== x.id) : [...seen, x])}><Cover t={x} />{on && <span className="tick"><Icon name="check" size={18} /></span>}</button>; })}</div>
     </Frame>
   );
-  if (t) {
-    const rate = async (n) => { if (await run(() => api.setWatched(t, n))) setAt(at + 1); };
+  if (step === 'island') {
+    // Everything they tapped, plus their picks, goes on Watched. Stars can come later.
+    const finish = async (list) => {
+      setBusy(true);
+      const all = [...list.filter((t) => !seen.some((x) => x.id === t.id)), ...seen];
+      const ok = await run(async () => { await Promise.all(all.map((t) => api.setWatched(t, null))); if (list.length) await saveIsland(api, list, made); });
+      setBusy(false); if (ok) next('done');
+    };
     return (
-      <Frame>
-        <span className="muted">{at + 1} of {picked.length}</span><h1>How was {t.name}?</h1><Cover t={t} width={190} />
-        <Stars key={t.id} onPick={rate} size={42} /><button className="text-btn" onClick={() => rate(null)}>Watched it, skip the stars</button>
+      <Frame foot={<><button className="btn main" disabled={!picks.length || busy} onClick={() => finish(picks)}>{busy ? 'One second…' : picks.length ? `Save my ${picks.length === 1 ? 'pick' : picks.length}` : 'Pick your first one'}</button><button className="text-btn center" disabled={busy} onClick={() => finish([])}>Skip for now</button></>}>
+        <h1>You’re stuck on a desert island.</h1><p>Which 5 are you taking? Movies, shows and anime all count.</p>
+        <IslandPicker from={seen} picks={picks} setPicks={setPicks} />
       </Frame>
     );
   }
@@ -99,7 +109,9 @@ export function Setup({ onDone }) {
   return (
     <Frame foot={<><button className="btn main" onClick={() => openSheet({ type: 'invite' })}>Make an invite link</button><button className="btn" onClick={onDone}>Go to iREC</button></>}>
       <div className="inline">{[s.me, ...friends].slice(0, 4).map((p) => <Avatar key={p.id} p={p} size={64} />)}</div>
-      <h1>{friends.length ? `You and ${friends[0].name} are friends` : 'You’re in'}</h1><p>iREC gets better with every friend. Who always knows what to watch?</p>
+      <h1>{friends.length ? `You and ${friends[0].name} are friends` : 'You’re in'}</h1>
+      {picks.length > 0 && <div className="covers">{picks.map((t) => <Cover key={t.id} t={t} small />)}</div>}
+      <p>{picks.length ? 'Your desert island picks are on your page. Who do you want to compare with?' : 'iREC gets better with every friend. Who always knows what to watch?'}</p>
     </Frame>
   );
 }
