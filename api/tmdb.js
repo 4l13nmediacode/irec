@@ -42,6 +42,16 @@ const ops = {
     const seen = new Set();
     return mixed.filter((t) => t && !seen.has(t.id) && seen.add(t.id));
   },
+  // The description and the trailer for one title.
+  async about({ id }) {
+    const m = /^(movie|tv):(\d{1,10})$/.exec(String(id || ''));
+    if (!m) return null;
+    const d = await tmdb(`/${m[1]}/${m[2]}`, { append_to_response: 'videos', include_video_language: 'en,null' });
+    const best = (v) => (v.type === 'Trailer' ? 2 : 0) + (v.official ? 1 : 0);
+    const videos = (d.videos?.results || []).filter((v) => v.site === 'YouTube' && ['Trailer', 'Teaser'].includes(v.type) && /^[\w-]{11}$/.test(v.key));
+    videos.sort((a, b) => best(b) - best(a));
+    return { text: (d.overview || '').trim(), trailer: videos[0]?.key || null };
+  },
   async where({ id, region }) {
     const m = /^(movie|tv):(\d{1,10})$/.exec(String(id || ''));
     if (!m) return null;

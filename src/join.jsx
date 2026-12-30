@@ -1,6 +1,6 @@
 // Everything before the app itself: the invite page, signing in, and the first-time setup.
 import { useEffect, useState } from 'react';
-import { Avatar, Cover, Score, Stars, Icon, useApp, Where, count } from './ui.jsx';
+import { Avatar, Cover, Score, Stars, Icon, useApp, Where, About, count } from './ui.jsx';
 import logo from './logo.png';
 
 const Frame = ({ children, foot }) => <div className="join"><div className="join-top"><img src={logo} alt="iREC" /></div><main className="join-body">{children}</main>{foot && <div className="join-foot"><div>{foot}</div></div>}</div>;
@@ -11,11 +11,12 @@ export function Landing({ invite, onJoin, onHave }) {
   const { name, title: t, note, rating } = invite;
   return (
     <Frame foot={<><button className="btn main" onClick={onJoin}>Join and see {name}’s lists</button><button className="text-btn center" onClick={onHave}>I already have an account</button></>}>
-      <Avatar p={{ id: name, name }} size={56} />
+      <Avatar p={{ id: name, name }} size={48} />
       <h1>{t ? `${name} thinks you should watch ${t.name}` : `${name} wants to swap movie picks with you`}</h1>
-      {t ? <Cover t={t} width={150} /> : <p>See what your friends watch, and tell them what to watch next.</p>}
       {note && <p className="quote">“{note}”</p>}
+      {t ? <Cover t={t} width={116} /> : <p>See what your friends watch, and tell them what to watch next.</p>}
       {t && <div className="inline"><Score n={rating} /><Where t={t} /></div>}
+      {t && <About t={t} />}
     </Frame>
   );
 }

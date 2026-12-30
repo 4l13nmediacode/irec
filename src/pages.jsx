@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp, Avatar, Cover, Score, Icon, Where, TitleRow, SureButton, meta, kindOf, count } from './ui.jsx';
 import logo from './logo.png';
+import { version } from '../package.json';
 
 const nameOf = (s, id) => (id === s.me.id ? 'you' : s.people[id]?.name || 'a friend');
 
@@ -114,6 +115,7 @@ export function Person({ id, tab = 'watched' }) {
       {mine ? <>
         {!api.demo && <span className="inline"><button className="text-btn" onClick={signOut}>Sign out</button><SureButton sure="Tap again to delete everything" onSure={() => run(() => api.deleteAccount())}>Delete my account</SureButton></span>}
         <p>Movie and show info comes from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Where-to-watch info comes from JustWatch.</p>
+        <p>iREC version {version.replace(/\.0$/, '')}</p>
       </> : <SureButton sure={`Tap again to remove ${p.name}`} onSure={async () => { if (await run(() => api.removeFriend(id), `${p.name} removed`)) go('friends'); }}>Remove friend</SureButton>}
     </footer>
   </>);

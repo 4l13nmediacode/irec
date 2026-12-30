@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
@@ -42,7 +42,7 @@ export const Stars = ({ value, onPick, size = 38 }) => (
 
 const ICONS = {
   home: 'M3 13l3-9h12l3 9v7H3z M3 13h5l2 3h4l2-3h5', friends: 'M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M2 20c0-4 3-6 7-6s7 2 7 6 M16 4.500a4 4 0 0 1 0 7 M18 14.500c2.500.8 4 2.500 4 5.500',
-  add: 'M12 5v14M5 12h14', me: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21c0-5 3.500-7 8-7s8 2 8 7', x: 'M6 6l12 12M18 6L6 18', lock: 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4', check: 'M5 13l5 5L20 7', back: 'M15 5l-7 7 7 7',
+  add: 'M12 5v14M5 12h14', play: 'M7 4l13 8-13 8z', me: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21c0-5 3.500-7 8-7s8 2 8 7', x: 'M6 6l12 12M18 6L6 18', lock: 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4', check: 'M5 13l5 5L20 7', back: 'M15 5l-7 7 7 7',
 };
 export const Icon = ({ name, size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
@@ -65,6 +65,36 @@ export function useWhere(id) {
   return text;
 }
 export const Where = ({ t }) => { const w = useWhere(t.id); return w ? <span className="muted">{w}</span> : null; };
+
+// What it's about, cut to a few lines, with the trailer one tap away.
+const told = new Map();
+export function About({ t, lines = 3 }) {
+  const { api } = useApp();
+  const [about, setAbout] = useState(told.get(t.id) || null);
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (told.has(t.id)) return;
+    let live = true;
+    api.about(t.id).then((a) => { if (a) told.set(t.id, a); if (live) setAbout(a); }).catch(() => {});
+    return () => { live = false; };
+  }, [t.id]);
+  useLayoutEffect(() => { const p = ref.current; if (p && !open) setCut(p.scrollHeight > p.clientHeight + 2); }, [about, open, lines]);
+  if (!about?.text && !about?.trailer) return null;
+  return (
+    <div className="about">
+      {about.text && <p ref={ref} className={open ? '' : 'clamp'} style={{ WebkitLineClamp: lines }}>{about.text}</p>}
+      <div className="inline">
+        {(cut || open) && <button className="text-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Less' : 'More'}</button>}
+        {about.trailer && <button className="text-btn" onClick={() => setPlaying(!playing)}>{!playing && <Icon name="play" size={16} />}{playing ? 'Close trailer' : 'Watch trailer'}</button>}
+      </div>
+      {playing && <div className="trailer">{api.demo ? <p>The trailer plays here on the real site.</p>
+        : <iframe src={`https://www.youtube-nocookie.com/embed/${about.trailer}?autoplay=1&playsinline=1&rel=0`} title={`${t.name} trailer`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}</div>}
+    </div>
+  );
+}
 
 export function Sheet({ label, children }) {
   const { closeSheet, toast } = useApp();

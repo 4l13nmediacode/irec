@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useApp, Sheet, SheetTop, Cover, Stars, Score, Avatar, Icon, Where, meta, join } from './ui.jsx';
+import { useApp, Sheet, SheetTop, Cover, Stars, Score, Avatar, Icon, Where, About, meta, join } from './ui.jsx';
 
 export default function Sheets({ sheet }) {
   const Kind = { search: Search, title: Title, addto: AddTo, suggest: Suggest, newlist: NewList, invite: Invite }[sheet.type];
@@ -39,11 +39,14 @@ function Title({ title: t }) {
   const { api, s, run, openSheet } = useApp();
   const mine = s.watched.find((w) => w.user === s.me.id && w.title.id === t.id);
   const wanted = s.want.some((w) => w.user === s.me.id && w.title.id === t.id);
+  const notes = s.suggestions.filter((g) => g.to === s.me.id && g.title.id === t.id && s.people[g.from]);
   const friends = s.watched.filter((w) => w.title.id === t.id && s.friends.includes(w.user));
   const rate = (n) => run(() => api.setWatched(t, n), mine ? 'Rating saved' : 'Added to Watched');
   const remove = () => run(() => api.unwatch(t.id), `${t.name} is off your Watched list`, () => api.setWatched(t, mine.rating));
   return (<>
     <div className="title-top"><Cover t={t} small width={76} /><div className="stack"><h2>{t.name}</h2><span className="muted">{meta(t)}</span><Where t={t} /></div><button className="text-btn" onClick={useApp().closeSheet}>Close</button></div>
+    {notes.map((g) => <div key={g.id} className="note"><Avatar p={s.people[g.from]} size={32} /><span><b>{s.people[g.from].name}</b>{g.note ? `: “${g.note}”` : ' thinks you should watch this'}</span></div>)}
+    <About t={t} lines={mine ? 1 : 3} />
     <div className="panel">
       <b>{mine ? (mine.rating ? 'Your rating' : 'You’ve watched this') : 'Seen it?'}</b>
       <Stars value={mine?.rating} onPick={rate} />

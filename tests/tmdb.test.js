@@ -43,3 +43,12 @@ test('refuses unknown requests and hides TMDB errors', async () => {
   assert.equal((await call({ op: 'constructor' })).code, 400); assert.equal((await call({ op: 'search', q: 'x' }, 'POST')).code, 400);
   reply({}, false); const e = console.error; console.error = () => {}; assert.equal((await call({ op: 'search', q: 'x' })).code, 502); console.error = e;
 });
+
+test('about gives the description and picks the official YouTube trailer', async () => {
+  const v = (key, type, official, site = 'YouTube') => ({ key, type, official, site });
+  const urls = reply({ overview: ' A man and a volleyball. ', videos: { results: [v('teaser00001', 'Teaser', true), v('vimeo000001', 'Trailer', true, 'Vimeo'), v('fan00000001', 'Trailer', false), v('"><script>x', 'Trailer', true), v('official001', 'Trailer', true), v('clip0000001', 'Clip', true)] } });
+  assert.deepEqual((await call({ op: 'about', id: 'movie:8358' })).body, { text: 'A man and a volleyball.', trailer: 'official001' });
+  assert.match(urls[0][0], /\/movie\/8358\?.*append_to_response=videos/);
+  reply({ overview: '', videos: { results: [] } }); assert.deepEqual((await call({ op: 'about', id: 'tv:1' })).body, { text: '', trailer: null });
+  assert.equal((await call({ op: 'about', id: 'person:1' })).body, null);
+});

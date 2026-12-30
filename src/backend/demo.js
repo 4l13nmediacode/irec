@@ -11,6 +11,27 @@ add('flea', 'tv:13', 'Fleabag', 'show', 2016, 'Prime Video'); add('death', 'tv:1
 add('dark', 'tv:15', 'Dark', 'show', 2017, 'Netflix'); add('thing', 'movie:16', 'The Thing', 'movie', 1982, null);
 add('getout', 'movie:17', 'Get Out', 'movie', 2017, null); add('dune', 'movie:18', 'Dune', 'movie', 2021, 'Netflix');
 
+const ABOUT = {
+  "cast": "A delivery company manager survives a plane crash and washes up alone on a remote island, where he has to learn to feed himself, stay sane and find a way home.",
+  "spirit": "A ten-year-old girl wanders into a bathhouse for spirits. To save her parents and get home, she takes a job there.",
+  "bride": "A farm boy turned swashbuckler sets out to rescue his true love, with help from a swordsman, a giant and a lot of good lines.",
+  "sever": "Office workers have a procedure that splits their work memories from their home memories. Then one of them starts to wonder what the job is really for.",
+  "frieren": "An elf mage who barely ages outlives the heroes she once traveled with. Regretting how little she knew them, she sets out again, learning what people meant to her along the way.",
+  "knives": "A famous mystery writer is found dead after his birthday party, and a charming detective suspects everyone in the family.",
+  "bear": "A gifted chef comes home to Chicago to run his family’s struggling sandwich shop, along with its debts and its stubborn crew.",
+  "bebop": "A crew of broke bounty hunters drifts through space chasing criminals, a decent meal and the pasts they’d rather forget.",
+  "paddy": "Paddington finds the perfect birthday present for his aunt, but when it’s stolen he gets the blame and has to clear his name.",
+  "fury": "In a desert wasteland, a drifter and a rebel driver race to get a tyrant’s captives to safety with his whole army behind them.",
+  "jurassic": "Scientists get an early tour of an island park filled with living dinosaurs. Then the power goes out.",
+  "parasite": "A family with no money talks its way, one by one, into jobs in a wealthy household, and the plan goes further than anyone expected.",
+  "flea": "A sharp, messy woman in London tries to hold together her family, her café and her love life, and tells you all about it as she goes.",
+  "death": "A top student finds a notebook that kills anyone whose name is written in it, and a brilliant detective sets out to stop him.",
+  "dark": "When a child goes missing in a small German town, four families discover that their secrets are tied together across generations.",
+  "thing": "Researchers at an Antarctic base find something in the ice that can look like any one of them.",
+  "getout": "A young man visits his girlfriend’s parents for the weekend, and their friendliness starts to feel very wrong.",
+  "dune": "A noble family takes over the only planet that produces the most valuable substance in the universe, and walks into a trap."
+};
+
 const w = (user, ...pairs) => pairs.map(([k, rating]) => ({ user, title: T[k].t, rating }));
 const fresh = () => ({
   me: { id: 'me', name: 'You', username: 'you' },
@@ -93,6 +114,7 @@ export default function demoBackend() {
 
     search: async (q) => Object.values(T).map((x) => x.t).filter((t) => t.name.toLowerCase().includes(q.trim().toLowerCase())),
     popular: async () => Object.values(T).map((x) => x.t),
+    about: async (tid) => { const k = Object.keys(T).find((x) => T[x].t.id === tid); return { text: ABOUT[k] || '', trailer: 'demo' }; },
     where: async (tid) => { const x = Object.values(T).find((y) => y.t.id === tid); return { names: x?.on ? [x.on] : [], rent: true }; },
   };
 }

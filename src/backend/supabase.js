@@ -118,6 +118,7 @@ export default function supabaseBackend(url, key) {
 
     search: (q) => movies({ op: 'search', q }),
     popular: () => movies({ op: 'popular' }),
+    about: (id) => movies({ op: 'about', id }),
     where: (id) => movies({ op: 'where', id }),
   };
 }
