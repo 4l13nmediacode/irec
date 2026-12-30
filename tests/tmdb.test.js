@@ -17,11 +17,11 @@ test('search keeps movies and shows, drops people, spots anime, hides the token'
   const urls = reply({ results: [
     { media_type: 'movie', id: 8358, title: 'Cast Away', release_date: '2000-12-22', poster_path: '/a.jpg', genre_ids: [18], original_language: 'en' },
     { media_type: 'person', id: 31, name: 'Tom Hanks' },
-    { media_type: 'tv', id: 209867, name: 'Frieren', first_air_date: '2023-09-29', poster_path: null, genre_ids: [16], original_language: 'ja' }] });
+    { media_type: 'tv', id: 209867, name: 'Frieren', first_air_date: '2023-09-29', poster_path: null, genre_ids: [16, 10765], original_language: 'ja' }] });
   const r = await call({ op: 'search', q: 'a & b' });
   assert.deepEqual(r.body, [
-    { id: 'movie:8358', kind: 'movie', anime: false, name: 'Cast Away', year: 2000, poster: '/a.jpg' },
-    { id: 'tv:209867', kind: 'show', anime: true, name: 'Frieren', year: 2023, poster: null }]);
+    { id: 'movie:8358', kind: 'movie', anime: false, name: 'Cast Away', year: 2000, poster: '/a.jpg', genres: ['Drama'] },
+    { id: 'tv:209867', kind: 'show', anime: true, name: 'Frieren', year: 2023, poster: null, genres: ['Sci-Fi', 'Fantasy'] }]);
   assert.match(urls[0][0], /query=a\+%26\+b/);
   assert.equal(urls[0][1].headers.Authorization, 'Bearer secret');
   assert.ok(!JSON.stringify(r).includes('secret'));
@@ -46,9 +46,9 @@ test('refuses unknown requests and hides TMDB errors', async () => {
 
 test('about gives the description and picks the official YouTube trailer', async () => {
   const v = (key, type, official, site = 'YouTube') => ({ key, type, official, site });
-  const urls = reply({ overview: ' A man and a volleyball. ', videos: { results: [v('teaser00001', 'Teaser', true), v('vimeo000001', 'Trailer', true, 'Vimeo'), v('fan00000001', 'Trailer', false), v('"><script>x', 'Trailer', true), v('official001', 'Trailer', true), v('clip0000001', 'Clip', true)] } });
-  assert.deepEqual((await call({ op: 'about', id: 'movie:8358' })).body, { text: 'A man and a volleyball.', trailer: 'official001' });
+  const urls = reply({ genres: [{ id: 27, name: 'Horror' }], overview: ' A man and a volleyball. ', videos: { results: [v('teaser00001', 'Teaser', true), v('vimeo000001', 'Trailer', true, 'Vimeo'), v('fan00000001', 'Trailer', false), v('"><script>x', 'Trailer', true), v('official001', 'Trailer', true), v('clip0000001', 'Clip', true)] } });
+  assert.deepEqual((await call({ op: 'about', id: 'movie:8358' })).body, { text: 'A man and a volleyball.', trailer: 'official001', genres: ['Horror'] });
   assert.match(urls[0][0], /\/movie\/8358\?.*append_to_response=videos/);
-  reply({ overview: '', videos: { results: [] } }); assert.deepEqual((await call({ op: 'about', id: 'tv:1' })).body, { text: '', trailer: null });
+  reply({ overview: '', videos: { results: [] } }); assert.deepEqual((await call({ op: 'about', id: 'tv:1' })).body, { text: '', trailer: null, genres: [] });
   assert.equal((await call({ op: 'about', id: 'person:1' })).body, null);
 });

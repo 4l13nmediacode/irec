@@ -7,6 +7,7 @@ import logo from './logo.png';
 import { Ctx, Icon } from './ui.jsx';
 import Sheets from './sheets.jsx';
 import { Home, Friends, Person, List } from './pages.jsx';
+import { Groups, Group } from './groups.jsx';
 import { Landing, SignIn, MakeProfile, Setup } from './join.jsx';
 import demoBackend from './backend/demo.js';
 import supabaseBackend from './backend/supabase.js';
@@ -77,7 +78,7 @@ function App() {
   if (code) return wrap(<FinishInvite accept={async () => { changeStage(null); await run(useInvite, `You and ${invite?.name || 'your friend'} are friends`); go(''); }} />);
 
   const [page = 'home', a, b] = route;
-  const view = page === 'friends' ? <Friends /> : page === 'me' ? <Person key="me" id={s.me.id} tab={a} /> : page === 'person' ? <Person key={a} id={a} tab={b} /> : page === 'list' ? <List key={a} id={a} /> : <Home />;
+  const view = page === 'friends' ? <Friends /> : page === 'groups' && s.groups ? <Groups /> : page === 'group' && s.groups ? <Group key={a} id={a} /> : page === 'me' ? <Person key="me" id={s.me.id} tab={a} /> : page === 'person' ? <Person key={a} id={a} tab={b} /> : page === 'list' ? <List key={a} id={a} /> : <Home />;
   const ours = page === 'me' || (page === 'list' && s.lists.find((l) => l.id === a)?.owner === s.me.id);
   const nav = (id, label, on, click, dot) => <button className={id === 'add' ? 'add' : ''} aria-current={on ? 'page' : undefined} onClick={click}><span className="nav-icon"><Icon name={id} />{dot && <i role="img" aria-label="Something new" />}</span>{label}</button>;
   return wrap(
@@ -85,8 +86,9 @@ function App() {
       <nav className="bar" aria-label="Main">
         <img src={logo} alt="iREC" />
         {nav('home', 'For you', page === 'home', () => go(''))}
-        {nav('friends', 'Friends', !ours && page !== 'home', () => go('friends'), s.incoming.length > 0)}
+        {nav('friends', 'Friends', !ours && !['home', 'groups', 'group'].includes(page), () => go('friends'), s.incoming.length > 0)}
         {nav('add', 'Add', false, () => setSheet({ type: 'search' }))}
+        {s.groups && nav('groups', 'Groups', page === 'groups' || page === 'group', () => go('groups'), s.groupInvites.length > 0 || s.groups.some((g) => g.unread))}
         {nav('me', 'Me', ours, () => go('me'))}
       </nav>
       <main className="page">

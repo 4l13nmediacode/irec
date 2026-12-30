@@ -85,6 +85,24 @@ b { font-weight: 600; }
 .locked { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 64px 12px; text-align: center; } .locked p { max-width: 340px; }
 .foot { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--grey); font-size: 13px; }
 
+/* groups */
+.full { width: 100%; } .right { text-align: right; } .strong { border-color: var(--ink); } .new { flex: none; padding: 2px 8px; border-radius: 4px; background: var(--gold); color: #fff; font-size: 13px; font-weight: 600; }
+.faces { display: inline-flex; padding-right: 8px; } .faces .avatar { margin-right: -8px; border: 2px solid #fff; }
+.inline:has(> .members) { gap: 8px; }
+.members { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }
+.pick { padding: 16px; border: 1px solid var(--ink); border-radius: 6px; }
+.post { display: flex; flex-direction: column; gap: 8px; padding: 18px 0 8px; border-bottom: 1px solid var(--line); } .post.pinned { padding: 6px 0 0; border: 0; } .wall-posts .post:first-child { padding-top: 0; }
+.post-top { display: flex; align-items: flex-start; gap: 12px; } .post-top > .stack { flex: 1; } .post-top .score { vertical-align: -2px; } .post-cover { flex: none; }
+.title-link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; display: inline; }
+.post-text { font-size: 17px; margin-top: 4px; overflow-wrap: anywhere; }
+.hidden-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; color: var(--grey); font-size: 14px; } .hidden-note .title-link { color: var(--ink); min-height: 32px; }
+.replies { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; background: #f5f7f6; border-radius: 6px; } .reply { display: flex; align-items: flex-start; gap: 10px; } .reply > span:nth-child(2) { flex: 1; min-width: 0; padding-top: 2px; overflow-wrap: anywhere; } .reply .icon-btn { width: 32px; height: 32px; }
+.bundle { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; } .bundle .tile { flex: none; width: 88px; } .bundle .cover span { font-size: 13px; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; } .btn.on { background: var(--soft); box-shadow: inset 0 0 0 1px var(--ink); }
+.quiet .danger { color: var(--grey); font-weight: 400; font-size: 14px; } .reply .icon-btn { color: var(--grey); }
+.sheet .toast { inset: 12px auto auto 50%; }
+.wallbox { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .genres { gap: 8px; padding: 4px 0 8px; } .genres .inline { gap: 8px; } .genres .pill { padding: 0 12px; }
+
 /* panels that slide over the page */
 .sheet { width: 100%; max-width: none; max-height: 90dvh; margin: auto 0 0; padding: 0; border: 0; border-radius: 12px 12px 0 0; color: inherit; background: #fff; overscroll-behavior: contain; }
 .sheet::backdrop { background: rgb(22 24 26 / .5); }
@@ -113,5 +131,5 @@ b { font-weight: 600; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 26px 20px; }
   .boxes.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .actions { flex: none; } .actions .btn { flex: none; white-space: nowrap; } .row.wrap > .icon-btn { order: 3; align-self: center; } .tabs button { flex: none; padding: 0 22px; } .tabs button span { display: inline; font-size: 16px; }
-  .sheet { width: 500px; margin: auto; border-radius: 10px; } .sheet-in { padding: 28px; } .toast { bottom: 28px; }
+  .sheet { width: 500px; margin: auto; border-radius: 10px; } .sheet-in { padding: 28px; } .toast { inset: auto auto 28px 50%; } .sheet .toast { inset: 12px auto auto 50%; }
 }

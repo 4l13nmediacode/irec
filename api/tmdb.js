@@ -1,6 +1,10 @@
 // Movie search. Runs on the server so the TMDB token never reaches anyone's browser.
 const TMDB = 'https://api.themoviedb.org/3';
 
+// TMDB numbers its genres, and shows use a few different ones. These are the ones groups can follow.
+const GENRES = { 28: ['Action'], 10759: ['Action'], 35: ['Comedy'], 80: ['Crime'], 99: ['Documentary'], 18: ['Drama'], 10751: ['Family'], 10762: ['Family'], 14: ['Fantasy'], 27: ['Horror'], 10749: ['Romance'], 878: ['Sci-Fi'], 10765: ['Sci-Fi', 'Fantasy'], 53: ['Thriller'] };
+const genres = (ids) => [...new Set((ids || []).flatMap((id) => GENRES[id] || []))];
+
 export const toTitle = (r, kind) => {
   const name = kind === 'movie' ? r.title : r.name;
   const date = (kind === 'movie' ? r.release_date : r.first_air_date) || '';
@@ -12,6 +16,7 @@ export const toTitle = (r, kind) => {
     name: name.slice(0, 200),
     year: Number(date.slice(0, 4)) || null,
     poster: r.poster_path || null,
+    genres: genres(r.genre_ids),
   };
 };
 
@@ -50,7 +55,7 @@ const ops = {
     const best = (v) => (v.type === 'Trailer' ? 2 : 0) + (v.official ? 1 : 0);
     const videos = (d.videos?.results || []).filter((v) => v.site === 'YouTube' && ['Trailer', 'Teaser'].includes(v.type) && /^[\w-]{11}$/.test(v.key));
     videos.sort((a, b) => best(b) - best(a));
-    return { text: (d.overview || '').trim(), trailer: videos[0]?.key || null };
+    return { text: (d.overview || '').trim(), trailer: videos[0]?.key || null, genres: genres((d.genres || []).map((x) => x.id)) };
   },
   async where({ id, region }) {
     const m = /^(movie|tv):(\d{1,10})$/.exec(String(id || ''));

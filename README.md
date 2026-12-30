@@ -1,7 +1,7 @@
 # iREC
 
-See what your friends watch, and tell them what to watch next. This first version has sign-in, invite links,
-search, watched and ratings, To watch, custom lists, and suggestions (including private ones).
+See what your friends watch, and tell them what to watch next. It has sign-in, invite links,
+search, watched and ratings, To watch, custom lists, suggestions (including private ones), and watch groups.
 
 With no accounts connected, the site runs as a **demo** with made-up friends. Follow these steps to make it real.
 Use a **new** Supabase project and a **new** Vercel project, so your trivia site isn't touched.
@@ -9,6 +9,7 @@ Use a **new** Supabase project and a **new** Vercel project, so your trivia site
 ## 1. Database (Supabase)
 1. Make a new project called `irec`.
 2. Open **SQL Editor**, paste in everything from `supabase/schema.sql`, and press **Run**. Do this once.
+   Then do the same with `supabase/2.0-groups.sql`.
 3. Go to **Authentication > Sign In / Providers > Email** and turn **Confirm email** off.
    Supabase's built-in email is only meant for testing, so confirmation emails wouldn't reach your friends.
 4. Find your **Project URL** and your **publishable key** (called the `anon` key in some projects) in the project's API settings.
@@ -41,4 +42,4 @@ Then sign up on the live site, make an invite link on the Friends page, and text
 
 ## For developers
 `npm install`, then `npm run dev` for the demo. `vercel dev` also runs the movie search.
-`npm test` checks the search. `tests/privacy.sql` checks the database rules on a throwaway Postgres (never run it on the real database).
+`npm test` checks the search. `tests/privacy.sql` and `tests/groups.sql` check the database rules on a throwaway Postgres (never run them on the real database).

@@ -32,6 +32,11 @@ export default function supabaseBackend(url, key) {
     if (!res.ok) throw new Error(body?.error || 'Movie search isn’t answering right now.');
     return body;
   };
+  // Titles saved before groups existed don't know their genres yet, so look them up when they matter.
+  const withGenres = async (t) => { if (t.genres) return t; try { const a = await movies({ op: 'about', id: t.id }); return a?.genres ? { ...t, genres: a.genres } : t; } catch { return t; } };
+  // Without the 2.0 database step the app still works, just without groups.
+  const loadGroups = async () => { const { data, error } = await db.rpc('load_groups'); if (error?.code === 'PGRST202') return null; return check({ data, error }); };
+  const call = (fn, args) => db.rpc(fn, args).then(check);
   const row = (t, extra) => ({ title_id: t.id, title: t, ...extra });
 
   return {
@@ -60,17 +65,18 @@ export default function supabaseBackend(url, key) {
     },
 
     async load() {
-      const [people, ships, watched, want, lists, items, suggestions, dismissed] = await Promise.all([
+      const [people, ships, watched, want, lists, items, suggestions, dismissed, walls] = await Promise.all([
         all('profiles', 'id,name,username', 'id'), all('friendships', 'requester,addressee,status', 'requester', 'addressee'),
         all('watched', 'user_id,title_id,title,rating,created_at', 'created_at', 'user_id', 'title_id'),
         all('want', 'user_id,title_id,title,created_at', 'created_at', 'user_id', 'title_id'),
         all('lists', 'id,owner,name,created_at', 'created_at', 'id'), all('list_items', 'list_id,title_id,title,created_at', 'created_at', 'list_id', 'title_id'),
-        all('suggestions', 'id,from_user,to_user,title_id,title,note,private,created_at', 'created_at', 'id'), all('dismissals', 'suggestion_id', 'suggestion_id'),
+        all('suggestions', 'id,from_user,to_user,title_id,title,note,private,created_at', 'created_at', 'id'), all('dismissals', 'suggestion_id', 'suggestion_id'), loadGroups(),
       ]);
       const other = (f) => (f.requester === myId ? f.addressee : f.requester);
       return {
         me: people.find((p) => p.id === myId) || null,
-        people: Object.fromEntries(people.map((p) => [p.id, p])),
+        people: Object.fromEntries([...(walls?.people || []), ...people].map((p) => [p.id, p])),
+        ...(walls && { groups: walls.groups, groupInvites: walls.invites, posts: walls.posts, offWall: walls.off }),
         friends: ships.filter((f) => f.status === 'accepted').map(other),
         incoming: ships.filter((f) => f.status === 'pending' && f.addressee === myId).map(other),
         outgoing: ships.filter((f) => f.status === 'pending' && f.requester === myId).map(other),
@@ -82,7 +88,8 @@ export default function supabaseBackend(url, key) {
       };
     },
 
-    async setWatched(t, rating) {
+    async setWatched(title, rating) {
+      const t = await withGenres(title);
       check(await db.from('watched').upsert(row(t, { user_id: myId, rating }), { onConflict: 'user_id,title_id' }));
       check(await db.from('want').delete().eq('user_id', myId).eq('title_id', t.id));
     },
@@ -118,6 +125,24 @@ export default function supabaseBackend(url, key) {
 
     search: (q) => movies({ op: 'search', q }),
     popular: () => movies({ op: 'popular' }),
+    createGroup: (name, show, to) => call('create_group', { p_name: name, p_show: show, p_people: to }),
+    joinGroup: (id) => call('answer_group_invite', { p_group: id, p_join: true }),
+    declineGroup: (id) => call('answer_group_invite', { p_group: id, p_join: false }),
+    leaveGroup: (id, owner) => (owner ? call('delete_group', { p_group: id }) : call('remove_from_group', { p_group: id, p_user: myId })),
+    inviteToGroup: (id, to) => call('invite_to_group', { p_group: id, p_people: to }),
+    removeFromGroup: (id, user) => call('remove_from_group', { p_group: id, p_user: user }),
+    setGroupShow: (id, show) => call('set_group_show', { p_group: id, p_show: show }),
+    readGroup: (id) => call('read_group', { p_group: id }),
+    post: (groups, kind, t, text, spoiler) => call('post_to_groups', { p_groups: groups, p_kind: kind, p_title_id: t.id, p_title: t, p_text: text, p_spoiler: spoiler }),
+    deletePost: (id) => call('delete_post', { p_post: id }),
+    reply: (post, text, spoiler) => call('add_reply', { p_post: post, p_text: text, p_spoiler: spoiler }),
+    deleteReply: (_post, id) => call('delete_reply', { p_reply: id }),
+    setIn: (post, on) => call('set_in', { p_post: post, p_on: on }),
+    setPick: (id, t) => call('set_pick', { p_group: id, p_title_id: t.id, p_title: t }),
+    skipTurn: (id) => call('skip_turn', { p_group: id }),
+    setComment: (t, text, spoiler) => call('set_comment', { p_title_id: t.id, p_text: text, p_spoiler: spoiler }),
+    setOffWall: (t, off) => call('set_off_wall', { p_title_id: t.id, p_off: off }),
+
     about: (id) => movies({ op: 'about', id }),
     where: (id) => movies({ op: 'where', id }),
   };

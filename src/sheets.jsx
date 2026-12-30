@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useApp, Sheet, SheetTop, Cover, Stars, Score, Avatar, Icon, Where, About, meta, join } from './ui.jsx';
+import { NewGroup, GroupInfo, PostTo, WallBox } from './groups.jsx';
 
 export default function Sheets({ sheet }) {
-  const Kind = { search: Search, title: Title, addto: AddTo, suggest: Suggest, newlist: NewList, invite: Invite }[sheet.type];
-  return <Sheet label={{ search: 'Find a title', title: sheet.title?.name, addto: 'Add to a list', suggest: 'Suggest to a friend', newlist: 'New list', invite: 'Invite link' }[sheet.type]}><Kind {...sheet} /></Sheet>;
+  const Kind = { search: Search, title: Title, addto: AddTo, suggest: Suggest, newlist: NewList, invite: Invite, newgroup: NewGroup, groupinfo: GroupInfo, post: PostTo }[sheet.type];
+  return <Sheet label={{ search: 'Find a title', title: sheet.title?.name, addto: 'Add to a list', suggest: 'Suggest to a friend', newlist: 'New list', invite: 'Invite link', newgroup: 'New group', groupinfo: 'Members', post: 'Post to a group' }[sheet.type]}><Kind {...sheet} /></Sheet>;
 }
 
-function Search({ list }) {
+function Search({ list, post, pick }) {
   const { api, s, run, openSheet, closeSheet } = useApp();
   const [q, setQ] = useState('');
   const [found, setFound] = useState(null);
@@ -19,12 +20,14 @@ function Search({ list }) {
     return () => { live = false; clearTimeout(wait); };
   }, [q]);
   const choose = async (t) => {
+    if (post) return openSheet({ type: 'post', title: t, group: post });
+    if (pick) { if (await run(() => api.setPick(pick, t), `${t.name} is this week’s pick`)) closeSheet(); return; }
     if (!target) return openSheet({ type: 'title', title: t });
     if (target.items.some((x) => x.id === t.id)) return run(async () => {}, `${t.name} is already on this list`);
     if (await run(() => api.setListItem(list, t, true), `${t.name} added`)) closeSheet();
   };
   return (<>
-    <SheetTop title={target ? `Add to ${target.name}` : 'Find a title'} />
+    <SheetTop title={target ? `Add to ${target.name}` : pick ? 'Choose this week’s pick' : post ? 'What do you want to post?' : 'Find a title'} />
     <input className="field" type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search movies, shows and anime" placeholder="Search movies, shows and anime" />
     {problem && <p role="alert">{problem}</p>}
     {found && !found.length && <p>Nothing found for “{q.trim()}”. Check the spelling or try fewer words.</p>}
@@ -54,10 +57,12 @@ function Title({ title: t }) {
         ? <div className="inline">{mine.rating && <button className="text-btn" onClick={() => run(() => api.setWatched(t, null), 'Stars cleared')}>Clear stars</button>}<button className="text-btn" onClick={remove}>Remove from Watched</button></div>
         : <button className="text-btn" onClick={() => rate(null)}>Watched it, skip the stars</button>}
     </div>
+    {mine && s.groups?.length > 0 && <WallBox key={`${mine.rating}${s.offWall.includes(t.id)}`} t={t} />}
     <div className="pair">
       {!mine && <button className="btn" aria-pressed={wanted} onClick={() => run(() => api.setWant(t, !wanted), wanted ? 'Removed from To watch' : 'Saved to To watch')}>{wanted ? '✓ To watch' : 'Want to watch'}</button>}
       <button className="btn" onClick={() => openSheet({ type: 'addto', title: t })}>Add to a list</button>
-      <button className={mine ? 'btn main' : 'btn main wide'} onClick={() => openSheet({ type: 'suggest', title: t })}>Suggest it</button>
+      {s.groups?.length > 0 && <button className="btn" onClick={() => openSheet({ type: 'post', title: t })}>Post to a group</button>}
+      <button className={!mine === !s.groups?.length ? 'btn main wide' : 'btn main'} onClick={() => openSheet({ type: 'suggest', title: t })}>Suggest it</button>
     </div>
     {friends.length > 0 && <div className="stack gap"><b>Friends who’ve seen it</b><div className="inline">{friends.map((w) => <span key={w.user} className="person"><Avatar p={s.people[w.user]} size={32} />{s.people[w.user].name} <Score n={w.rating} /></span>)}</div></div>}
   </>);

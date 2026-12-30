@@ -42,7 +42,7 @@ export const Stars = ({ value, onPick, size = 38 }) => (
 
 const ICONS = {
   home: 'M3 13l3-9h12l3 9v7H3z M3 13h5l2 3h4l2-3h5', friends: 'M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M2 20c0-4 3-6 7-6s7 2 7 6 M16 4.500a4 4 0 0 1 0 7 M18 14.500c2.500.8 4 2.500 4 5.500',
-  add: 'M12 5v14M5 12h14', play: 'M7 4l13 8-13 8z', me: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21c0-5 3.500-7 8-7s8 2 8 7', x: 'M6 6l12 12M18 6L6 18', lock: 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4', check: 'M5 13l5 5L20 7', back: 'M15 5l-7 7 7 7',
+  add: 'M12 5v14M5 12h14', play: 'M7 4l13 8-13 8z', me: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 21c0-5 3.500-7 8-7s8 2 8 7', groups: 'M4 4h16v11h-9l-5 4v-4H4z M8 8h8 M8 11h5', x: 'M6 6l12 12M18 6L6 18', lock: 'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4', check: 'M5 13l5 5L20 7', back: 'M15 5l-7 7 7 7',
 };
 export const Icon = ({ name, size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
